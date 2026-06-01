@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mighty Morons Year 3 🏆</title>
+<style>
+  :root {
+    --gold: #FFD700;
+    --silver: #C0C0C0;
+    --bronze: #CD7F32;
+    --red: #FF3B30;
+    --green: #30D158;
+    --bg: #0a0a0a;
+    --card: #141414;
+    --card2: #1c1c1e;
+    --border: #2c2c2e;
+    --text: #f5f5f7;
+    --muted: #8e8e93;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Arial Black', Arial, sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1a0a3e 0%, #0a1a3e 50%, #1a0a3e 100%);
+    border-bottom: 3px solid var(--gold);
+    padding: 32px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,215,0,0.03) 40px, rgba(255,215,0,0.03) 80px);
+  }
+  .header-inner { position: relative; z-index: 1; }
+  header h1 {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(255,215,0,0.5), 3px 3px 0 #000;
+    text-transform: uppercase;
+  }
+  header p {
+    color: var(--silver);
+    font-size: 1rem;
+    margin-top: 6px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 400;
+    font-family: Arial, sans-serif;
+  }
+  .season-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-top: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* NAV TABS */
+  nav {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 14px 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    font-family: Arial, sans-serif;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* LAYOUT */
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 1.4rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+
+  /* STANDINGS */
+  .standings-grid { display: flex; flex-direction: column; gap: 8px; }
+  .franchise-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    transition: transform 0.15s, border-color 0.15s;
+    cursor: default;
+  }
+  .franchise-card:hover { transform: translateX(4px); border-color: #3a3a3c; }
+  .franchise-card.rank-1 { border-color: var(--gold); background: linear-gradient(135deg, #1a1500 0%, var(--card) 60%); }
+  .franchise-card.rank-2 { border-color: var(--silver); background: linear-gradient(135deg, #141414 0%, var(--card) 60%); }
+  .franchise-card.rank-3 { border-color: var(--bronze); background: linear-gradient(135deg, #1a0e00 0%, var(--card) 60%); }
+  .rank-badge {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .rank-1 .rank-badge { background: var(--gold); color: #000; font-size: 1.4rem; }
+  .rank-2 .rank-badge { background: var(--silver); color: #000; }
+  .rank-3 .rank-badge { background: var(--bronze); color: #000; }
+  .rank-badge.other { background: var(--card2); color: var(--muted); font-size: 1rem; }
+  .franchise-info { min-width: 0; }
+  .franchise-name {
+    font-size: 1.05rem;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .franchise-owners { font-size: 0.78rem; color: var(--muted); margin-top: 2px; font-family: Arial, sans-serif; font-weight: 400; }
+  .franchise-pts {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .pts-number {
+    font-size: 1.8rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--gold);
+  }
+  .rank-2 .pts-number { color: var(--silver); }
+  .rank-3 .pts-number { color: var(--bronze); }
+  .pts-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-family: Arial, sans-serif; }
+
+  /* SPORT CARDS GRID */
+  .sports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .sport-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .sport-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sport-emoji { font-size: 1.4rem; }
+  .sport-name { font-size: 0.9rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+  .sport-status {
+    margin-left: auto;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: Arial, sans-serif;
+  }
+  .status-complete { background: rgba(48,209,88,0.15); color: var(--green); }
+  .status-live { background: rgba(255,59,48,0.15); color: var(--red); }
+  .status-upcoming { background: rgba(142,142,147,0.15); color: var(--muted); }
+  .sport-rows { padding: 8px 0; }
+  .sport-row {
+    display: grid;
+    grid-template-columns: 28px 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    font-size: 0.82rem;
+    font-family: Arial, sans-serif;
+  }
+  .sport-row:hover { background: var(--card2); }
+  .sport-row-rank { color: var(--muted); font-size: 0.75rem; text-align: center; font-weight: 700; }
+  .sport-row-team { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sport-row-owner { color: var(--muted); font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sport-row-pts { font-weight: 900; text-align: right; color: var(--gold); white-space: nowrap; }
+  .sport-row-pts.negative { color: var(--red); }
+  .sport-row-pts.zero { color: var(--muted); }
+  .sport-divider { height: 1px; background: var(--border); margin: 4px 16px; }
+
+  /* FINANCES */
+  .finance-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .finance-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .finance-stat .value { font-size: 1.6rem; font-weight: 900; color: var(--gold); }
+  .finance-stat .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; font-family: Arial, sans-serif; }
+  .payout-table { width: 100%; border-collapse: collapse; }
+  .payout-table th {
+    text-align: left; padding: 10px 14px;
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); font-weight: 700; font-family: Arial, sans-serif;
+    border-bottom: 1px solid var(--border);
+  }
+  .payout-table td {
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border);
+    font-family: Arial, sans-serif;
+  }
+  .payout-table tr:last-child td { border-bottom: none; }
+  .payout-table .amount { font-weight: 900; color: var(--gold); }
+  .payout-table .place-1 td { background: rgba(255,215,0,0.06); }
+  .payout-table .place-2 td { background: rgba(192,192,192,0.04); }
+  .payout-table .place-3 td { background: rgba(205,127,50,0.04); }
+  table-container { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+
+  /* TRANSACTIONS */
+  .tx-list { display: flex; flex-direction: column; gap: 8px; }
+  .tx-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    font-size: 0.85rem;
+  }
+  .tx-num { background: var(--card2); color: var(--muted); font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
+  .tx-detail { min-width: 0; }
+  .tx-franchise { font-weight: 700; font-size: 0.88rem; }
+  .tx-move { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+  .tx-add { color: var(--green); font-weight: 700; }
+  .tx-drop { color: var(--red); font-weight: 700; }
+  .tx-meta { text-align: right; flex-shrink: 0; }
+  .tx-sport { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .tx-date { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .tx-cost { font-weight: 900; color: var(--gold); font-size: 0.88rem; }
+
+  /* SCORING RULES */
+  .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .rules-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .rules-card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.85rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+  .rules-table { width: 100%; border-collapse: collapse; }
+  .rules-table td { padding: 6px 16px; font-size: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.04); font-family: Arial, sans-serif; }
+  .rules-table tr:last-child td { border-bottom: none; }
+  .rules-table .pts-col { text-align: right; font-weight: 900; color: var(--gold); }
+  .rules-table .pts-col.neg { color: var(--red); }
+  .rules-note { font-size: 0.72rem; color: var(--muted); padding: 8px 16px; font-family: Arial, sans-serif; font-style: italic; }
+  .multiplier-badge { font-size: 0.65rem; background: rgba(255,215,0,0.15); color: var(--gold); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+
+  /* LAST UPDATED */
+  .last-updated { text-align: center; padding: 32px 16px 16px; color: var(--muted); font-size: 0.75rem; font-family: Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>🏆 Mighty Morons 🏆</h1>
+    <p>The World's Greatest Fantasy League</p>
+    <div class="season-badge">Year 3 · 2025–2026</div>
+  </div>
+</header>
+
+<nav id="nav">
+  <button class="active" onclick="showTab('standings')">🏆 Standings</button>
+  <button onclick="showTab('sports')">⚡ Sports</button>
+  <button onclick="showTab('tennis')">🎾 Tennis</button>
+  <button onclick="showTab('pga')">⛳ PGA</button>
+  <button onclick="showTab('nba')">🏀 NBA</button>
+  <button onclick="showTab('nhl')">🏒 NHL</button>
+  <button onclick="showTab('mlb')">⚾ MLB</button>
+  <button onclick="showTab('nfl')">🏈 NFL</button>
+  <button onclick="showTab('cl')">⚽ Champ. League</button>
+  <button onclick="showTab('wc')">🌍 World Cup</button>
+  <button onclick="showTab('olympics')">🥇 Olympics</button>
+  <button onclick="showTab('ncaaf')">🏈 NCAA Football</button>
+  <button onclick="showTab('ncaab')">🏀 NCAA Hoops</button>
+  <button onclick="showTab('finances')">💰 Finances</button>
+  <button onclick="showTab('transactions')">🔄 Transactions</button>
+  <button onclick="showTab('rules')">📋 Scoring Rules</button>
+</nav>
+
+<main>
+
+<!-- ====== STANDINGS ====== -->
+<div id="tab-standings" class="section active">
+  <div class="section-title">Overall Standings</div>
+  <div class="standings-grid">
+    <div class="franchise-card rank-1">
+      <div class="rank-badge">🥇</div>
+      <div class="franchise-info">
+        <div class="franchise-name">Cleish Boyz</div>
+        <div class="franchise-owners">Ty Mcleish · Bubba Mcleish</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number">252</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card rank-2">
+      <div class="rank-badge">🥈</div>
+      <div class="franchise-info">
+        <div class="franchise-name">The Minute Men</div>
+        <div class="franchise-owners">Cam Garvey · Davis Tolnai</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number">237</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card rank-3">
+      <div class="rank-badge">🥉</div>
+      <div class="franchise-info">
+        <div class="franchise-name">Maddie Scheid Fan Club</div>
+        <div class="franchise-owners">Matt Rukavina · Iain Dell</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number">229</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card">
+      <div class="rank-badge other">4</div>
+      <div class="franchise-info">
+        <div class="franchise-name">The 3 Wankers</div>
+        <div class="franchise-owners">Kevin Garvey · Blake · Zach</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number" style="color:var(--text)">229</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card">
+      <div class="rank-badge other">5</div>
+      <div class="franchise-info">
+        <div class="franchise-name">Couple Guys at Band Camp</div>
+        <div class="franchise-owners">Liam Mahoney · Bo Mahoney</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number" style="color:var(--text)">226</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card">
+      <div class="rank-badge other">6</div>
+      <div class="franchise-info">
+        <div class="franchise-name">Hungary Donks</div>
+        <div class="franchise-owners">Hayden Zweig · Cam Tolnai</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number" style="color:var(--text)">181</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card">
+      <div class="rank-badge other">7</div>
+      <div class="franchise-info">
+        <div class="franchise-name">The Cunning Stunts</div>
+        <div class="franchise-owners">Jamie Langill · Ryan Brown</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number" style="color:var(--text)">168</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card">
+      <div class="rank-badge other">8</div>
+      <div class="franchise-info">
+        <div class="franchise-name">Latin Sluggs</div>
+        <div class="franchise-owners">Paul Jeffrey · Gabi Jeffrey</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number" style="color:var(--text)">162</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card">
+      <div class="rank-badge other">9</div>
+      <div class="franchise-info">
+        <div class="franchise-name">Grint Gremlins</div>
+        <div class="franchise-owners">Jacob MacDonald · Marco Sorrenti</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number" style="color:var(--text)">156</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card">
+      <div class="rank-badge other">10</div>
+      <div class="franchise-info">
+        <div class="franchise-name">Big Ol' Women of San Antonio</div>
+        <div class="franchise-owners">Ryan Jeffrey · Jackson Roode</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number" style="color:var(--text)">138</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card">
+      <div class="rank-badge other">11</div>
+      <div class="franchise-info">
+        <div class="franchise-name">Brustangs</div>
+        <div class="franchise-owners">Ryan Sheppard · Ethan Ritchie</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number" style="color:var(--text)">106</div><div class="pts-label">pts</div></div>
+    </div>
+    <div class="franchise-card">
+      <div class="rank-badge other">12</div>
+      <div class="franchise-info">
+        <div class="franchise-name">Where's the Turkey</div>
+        <div class="franchise-owners">Owen Sage · Nick Almeida</div>
+      </div>
+      <div class="franchise-pts"><div class="pts-number" style="color:var(--muted)">89</div><div class="pts-label">pts</div></div>
+    </div>
+  </div>
+  <p style="text-align:center;color:var(--muted);font-size:0.75rem;margin-top:20px;font-family:Arial,sans-serif;">
+    * MLB, PGA, and Tennis still in progress. Points shown include projections for active sports.
+  </p>
+</div>
+
+<!-- ====== ALL SPORTS ====== -->
+<div id="tab-sports" class="section">
+  <div class="section-title">All Sports</div>
+  <div class="sports-grid">
+
+    <!-- TENNIS -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">🎾</span>
+        <span class="sport-name">Tennis</span>
+        <span class="sport-status status-live">In Progress</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Jannik Sinner</span><span class="sport-row-owner">Where's the Turkey</span><span class="sport-row-pts">40</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">Carlos Alcaraz</span><span class="sport-row-owner">Maddie Scheid FC</span><span class="sport-row-pts">35</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Alex Zverev</span><span class="sport-row-owner">Maddie Scheid FC</span><span class="sport-row-pts">30</span></div>
+        <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">Novak Djokovic</span><span class="sport-row-owner">Grint Gremlins</span><span class="sport-row-pts">26</span></div>
+        <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Daniil Medvedev</span><span class="sport-row-owner">Latin Sluggs</span><span class="sport-row-pts">23</span></div>
+      </div>
+    </div>
+
+    <!-- PGA -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">⛳</span>
+        <span class="sport-name">PGA Tour</span>
+        <span class="sport-status status-live">In Progress</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Scottie Scheffler</span><span class="sport-row-owner">Couple Guys</span><span class="sport-row-pts">40</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">Cam Young</span><span class="sport-row-owner">The 3 Wankers</span><span class="sport-row-pts">35</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Rory McIlroy</span><span class="sport-row-owner">The Minute Men</span><span class="sport-row-pts">30</span></div>
+        <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">Collin Morikawa</span><span class="sport-row-owner">Couple Guys</span><span class="sport-row-pts">26</span></div>
+        <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Ludvig Åberg</span><span class="sport-row-owner">Cleish Boyz</span><span class="sport-row-pts">23</span></div>
+      </div>
+    </div>
+
+    <!-- NBA -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">🏀</span>
+        <span class="sport-name">NBA</span>
+        <span class="sport-status status-live">In Progress</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">OKC Thunder</span><span class="sport-row-owner">The Minute Men</span><span class="sport-row-pts">40</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">San Antonio Spurs</span><span class="sport-row-owner">The Cunning Stunts</span><span class="sport-row-pts">36</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">New York Knicks</span><span class="sport-row-owner">Big Ol' Women</span><span class="sport-row-pts">31</span></div>
+        <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">Cleveland Cavs</span><span class="sport-row-owner">Maddie Scheid FC</span><span class="sport-row-pts">29</span></div>
+        <div class="sport-row"><span class="sport-row-rank">...</span><span class="sport-row-team">Memphis Grizzlies</span><span class="sport-row-owner">Where's the Turkey</span><span class="sport-row-pts negative">-10</span></div>
+      </div>
+    </div>
+
+    <!-- NHL -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">🏒</span>
+        <span class="sport-name">NHL</span>
+        <span class="sport-status status-live">In Progress</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Colorado Avalanche</span><span class="sport-row-owner">The 3 Wankers</span><span class="sport-row-pts">40</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">Carolina Hurricanes</span><span class="sport-row-owner">Cleish Boyz</span><span class="sport-row-pts">36</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Montreal Canadiens</span><span class="sport-row-owner">The 3 Wankers</span><span class="sport-row-pts">31</span></div>
+        <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">Vegas Golden Knights</span><span class="sport-row-owner">Grint Gremlins</span><span class="sport-row-pts">29</span></div>
+        <div class="sport-row"><span class="sport-row-rank">...</span><span class="sport-row-team">Toronto Maple Leafs</span><span class="sport-row-owner">Where's the Turkey</span><span class="sport-row-pts negative">-10</span></div>
+      </div>
+    </div>
+
+    <!-- MLB -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">⚾</span>
+        <span class="sport-name">MLB</span>
+        <span class="sport-status status-live">In Progress</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Atlanta Braves</span><span class="sport-row-owner">Cleish Boyz</span><span class="sport-row-pts">40</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">LA Dodgers</span><span class="sport-row-owner">Latin Sluggs</span><span class="sport-row-pts">36</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Tampa Bay Rays</span><span class="sport-row-owner">Maddie Scheid FC</span><span class="sport-row-pts">31</span></div>
+        <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">New York Yankees</span><span class="sport-row-owner">Maddie Scheid FC</span><span class="sport-row-pts">29</span></div>
+        <div class="sport-row"><span class="sport-row-rank">...</span><span class="sport-row-team">SF Giants</span><span class="sport-row-owner">Where's the Turkey</span><span class="sport-row-pts negative">-10</span></div>
+      </div>
+    </div>
+
+    <!-- NFL -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">🏈</span>
+        <span class="sport-name">NFL</span>
+        <span class="sport-status status-complete">Complete</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Seattle Seahawks</span><span class="sport-row-owner">Couple Guys</span><span class="sport-row-pts">40</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">New England Patriots</span><span class="sport-row-owner">Maddie Scheid FC</span><span class="sport-row-pts">36</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Denver Broncos</span><span class="sport-row-owner">The 3 Wankers</span><span class="sport-row-pts">31</span></div>
+        <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">LA Rams</span><span class="sport-row-owner">Cleish Boyz</span><span class="sport-row-pts">29</span></div>
+        <div class="sport-row"><span class="sport-row-rank">...</span><span class="sport-row-team">Arizona Cardinals</span><span class="sport-row-owner">The Cunning Stunts</span><span class="sport-row-pts negative">-10</span></div>
+      </div>
+    </div>
+
+    <!-- Champions League -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">⚽</span>
+        <span class="sport-name">Champions League</span>
+        <span class="sport-status status-complete">Complete</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Arsenal</span><span class="sport-row-owner">The Cunning Stunts</span><span class="sport-row-pts">20</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">Paris Saint-Germain</span><span class="sport-row-owner">Grint Gremlins</span><span class="sport-row-pts">16</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Bayern Munich</span><span class="sport-row-owner">Hungary Donks</span><span class="sport-row-pts">12</span></div>
+        <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Liverpool</span><span class="sport-row-owner">Latin Sluggs</span><span class="sport-row-pts">8</span></div>
+        <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Barcelona</span><span class="sport-row-owner">Where's the Turkey</span><span class="sport-row-pts">8</span></div>
+      </div>
+    </div>
+
+    <!-- World Cup -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">🌍</span>
+        <span class="sport-name">World Cup</span>
+        <span class="sport-status status-live">In Progress</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">Spain</span><span class="sport-row-owner">Cleish Boyz</span><span class="sport-row-pts zero">0</span></div>
+        <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">France</span><span class="sport-row-owner">Couple Guys</span><span class="sport-row-pts zero">0</span></div>
+        <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">England</span><span class="sport-row-owner">Hungary Donks</span><span class="sport-row-pts zero">0</span></div>
+        <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">Argentina</span><span class="sport-row-owner">Big Ol' Women</span><span class="sport-row-pts zero">0</span></div>
+        <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">Brazil</span><span class="sport-row-owner">Brustangs</span><span class="sport-row-pts zero">0</span></div>
+      </div>
+    </div>
+
+    <!-- Olympics -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">🥇</span>
+        <span class="sport-name">Olympics (Milan–Cortina)</span>
+        <span class="sport-status status-complete">Complete</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Norway 🇳🇴</span><span class="sport-row-owner">The Minute Men</span><span class="sport-row-pts">20</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">USA 🇺🇸</span><span class="sport-row-owner">The Cunning Stunts</span><span class="sport-row-pts">16</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Italy 🇮🇹</span><span class="sport-row-owner">Grint Gremlins</span><span class="sport-row-pts">14</span></div>
+        <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">Germany 🇩🇪</span><span class="sport-row-owner">Hungary Donks</span><span class="sport-row-pts">12</span></div>
+        <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Netherlands 🇳🇱</span><span class="sport-row-owner">Couple Guys</span><span class="sport-row-pts">10</span></div>
+      </div>
+    </div>
+
+    <!-- NCAA Football -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">🏈</span>
+        <span class="sport-name">NCAA Football</span>
+        <span class="sport-status status-complete">Complete</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Indiana (16-0)</span><span class="sport-row-owner">Couple Guys</span><span class="sport-row-pts">20</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">Miami</span><span class="sport-row-owner">Hungary Donks</span><span class="sport-row-pts">16</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Ole Miss</span><span class="sport-row-owner">Cleish Boyz</span><span class="sport-row-pts">14</span></div>
+        <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">Oregon</span><span class="sport-row-owner">The Minute Men</span><span class="sport-row-pts">12</span></div>
+        <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Ohio State</span><span class="sport-row-owner">Maddie Scheid FC</span><span class="sport-row-pts">10</span></div>
+      </div>
+    </div>
+
+    <!-- NCAA Basketball -->
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-emoji">🏀</span>
+        <span class="sport-name">NCAA Basketball</span>
+        <span class="sport-status status-complete">Complete</span>
+      </div>
+      <div class="sport-rows">
+        <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Michigan 🏆</span><span class="sport-row-owner">Hungary Donks</span><span class="sport-row-pts">20</span></div>
+        <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">UConn</span><span class="sport-row-owner">Cleish Boyz</span><span class="sport-row-pts">16</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Arizona</span><span class="sport-row-owner">Latin Sluggs</span><span class="sport-row-pts">12</span></div>
+        <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Illinois</span><span class="sport-row-owner">The Minute Men</span><span class="sport-row-pts">12</span></div>
+        <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Duke</span><span class="sport-row-owner">Big Ol' Women</span><span class="sport-row-pts">9</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ====== INDIVIDUAL SPORT TABS ====== -->
+
+<!-- TENNIS -->
+<div id="tab-tennis" class="section">
+  <div class="section-title">🎾 Tennis — Season Standings</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header" style="justify-content:space-between">
+      <span style="font-size:0.75rem;color:var(--muted);font-family:Arial,sans-serif;">Final rankings determine fantasy pts · Wimbledon ×3 · Slams ×2.5</span>
+      <span class="sport-status status-live">In Progress</span>
+    </div>
+    <div class="sport-rows">
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><b style="color:var(--muted);font-size:0.7rem">RK</b><b style="font-size:0.75rem">PLAYER</b><b style="font-size:0.75rem">FRANCHISE</b><b style="font-size:0.75rem;text-align:right">RAW</b><b style="font-size:0.75rem;text-align:right;color:var(--gold)">PTS</b></div>
+      <div class="sport-divider"></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">1</span><span>Jannik Sinner</span><span style="color:var(--muted);font-size:0.78rem">Where's the Turkey</span><span style="text-align:right;color:var(--muted)">125</span><span class="sport-row-pts">40</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">2</span><span>Carlos Alcaraz</span><span style="color:var(--muted);font-size:0.78rem">Maddie Scheid FC</span><span style="text-align:right;color:var(--muted)">76</span><span class="sport-row-pts">35</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">3</span><span>Alexander Zverev</span><span style="color:var(--muted);font-size:0.78rem">Maddie Scheid FC</span><span style="text-align:right;color:var(--muted)">73</span><span class="sport-row-pts">30</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">4</span><span>Novak Djokovic</span><span style="color:var(--muted);font-size:0.78rem">Grint Gremlins</span><span style="text-align:right;color:var(--muted)">40.5</span><span class="sport-row-pts">26</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">5</span><span>Daniil Medvedev</span><span style="color:var(--muted);font-size:0.78rem">Latin Sluggs</span><span style="text-align:right;color:var(--muted)">37.5</span><span class="sport-row-pts">23</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PGA -->
+<div id="tab-pga" class="section">
+  <div class="section-title">⛳ PGA Tour — Season Standings</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header" style="justify-content:space-between">
+      <span style="font-size:0.75rem;color:var(--muted);font-family:Arial,sans-serif;">Masters ×2.5 · Majors ×2 · Tour Championship ×2 · FedEx ×1.5</span>
+      <span class="sport-status status-live">In Progress</span>
+    </div>
+    <div class="sport-rows">
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><b style="color:var(--muted);font-size:0.7rem">RK</b><b style="font-size:0.75rem">PLAYER</b><b style="font-size:0.75rem">FRANCHISE</b><b style="font-size:0.75rem;text-align:right">RAW</b><b style="font-size:0.75rem;text-align:right;color:var(--gold)">PTS</b></div>
+      <div class="sport-divider"></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">1</span><span>Scottie Scheffler</span><span style="color:var(--muted);font-size:0.78rem">Couple Guys</span><span style="text-align:right;color:var(--muted)">121.5</span><span class="sport-row-pts">40</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">2</span><span>Cam Young</span><span style="color:var(--muted);font-size:0.78rem">The 3 Wankers</span><span style="text-align:right;color:var(--muted)">116.5</span><span class="sport-row-pts">35</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">3</span><span>Rory McIlroy</span><span style="color:var(--muted);font-size:0.78rem">The Minute Men</span><span style="text-align:right;color:var(--muted)">96</span><span class="sport-row-pts">30</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">4</span><span>Collin Morikawa</span><span style="color:var(--muted);font-size:0.78rem">Couple Guys</span><span style="text-align:right;color:var(--muted)">89.5</span><span class="sport-row-pts">26</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">5</span><span>Ludvig Åberg</span><span style="color:var(--muted);font-size:0.78rem">Cleish Boyz</span><span style="text-align:right;color:var(--muted)">85.5</span><span class="sport-row-pts">23</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NBA -->
+<div id="tab-nba" class="section">
+  <div class="section-title">🏀 NBA</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header"><span class="sport-status status-live">Conference Finals</span></div>
+    <div class="sport-rows">
+      <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">OKC Thunder (64-18)</span><span class="sport-row-owner">The Minute Men — Conf. Finals</span><span class="sport-row-pts">40</span></div>
+      <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">San Antonio Spurs (62-20)</span><span class="sport-row-owner">The Cunning Stunts — Conf. Finals</span><span class="sport-row-pts">36</span></div>
+      <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">New York Knicks (53-29)</span><span class="sport-row-owner">Big Ol' Women — Conf. Finals</span><span class="sport-row-pts">31</span></div>
+      <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">Cleveland Cavaliers (52-30)</span><span class="sport-row-owner">Maddie Scheid FC — Conf. Finals</span><span class="sport-row-pts">29</span></div>
+      <div class="sport-divider"></div>
+      <div class="sport-row"><span class="sport-row-rank">23</span><span class="sport-row-team">Memphis Grizzlies (25-57)</span><span class="sport-row-owner">Where's the Turkey</span><span class="sport-row-pts negative">-10</span></div>
+      <div class="sport-row"><span class="sport-row-rank">24</span><span class="sport-row-team">Indiana Pacers (19-63)</span><span class="sport-row-owner">Latin Sluggs</span><span class="sport-row-pts negative">-10</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NHL -->
+<div id="tab-nhl" class="section">
+  <div class="section-title">🏒 NHL</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header"><span class="sport-status status-live">Conference Finals</span></div>
+    <div class="sport-rows">
+      <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Colorado Avalanche (121 pts)</span><span class="sport-row-owner">The 3 Wankers — Conf. Finals</span><span class="sport-row-pts">40</span></div>
+      <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">Carolina Hurricanes (113 pts)</span><span class="sport-row-owner">Cleish Boyz — Conf. Finals</span><span class="sport-row-pts">36</span></div>
+      <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Montreal Canadiens (106 pts)</span><span class="sport-row-owner">The 3 Wankers — Conf. Finals</span><span class="sport-row-pts">31</span></div>
+      <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">Vegas Golden Knights (95 pts)</span><span class="sport-row-owner">Grint Gremlins — Conf. Finals</span><span class="sport-row-pts">29</span></div>
+      <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Buffalo Sabres (109 pts)</span><span class="sport-row-owner">Cleish Boyz — Round 2</span><span class="sport-row-pts">24</span></div>
+      <div class="sport-divider"></div>
+      <div class="sport-row"><span class="sport-row-rank">25</span><span class="sport-row-team">Seattle Kraken</span><span class="sport-row-owner">Couple Guys</span><span class="sport-row-pts negative">-10</span></div>
+      <div class="sport-row"><span class="sport-row-rank">26</span><span class="sport-row-team">Toronto Maple Leafs</span><span class="sport-row-owner">Where's the Turkey</span><span class="sport-row-pts negative">-10</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MLB -->
+<div id="tab-mlb" class="section">
+  <div class="section-title">⚾ MLB</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header"><span class="sport-status status-live">Regular Season</span></div>
+    <div class="sport-rows">
+      <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Atlanta Braves (38W · 99.3% playoff)</span><span class="sport-row-owner">Cleish Boyz</span><span class="sport-row-pts">40</span></div>
+      <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">LA Dodgers (36W · 99.8% playoff)</span><span class="sport-row-owner">Latin Sluggs</span><span class="sport-row-pts">36</span></div>
+      <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Tampa Bay Rays (34W)</span><span class="sport-row-owner">Maddie Scheid FC</span><span class="sport-row-pts">31</span></div>
+      <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">New York Yankees (34W · 43.2% WS)</span><span class="sport-row-owner">Maddie Scheid FC</span><span class="sport-row-pts">29</span></div>
+      <div class="sport-divider"></div>
+      <div class="sport-row"><span class="sport-row-rank">25</span><span class="sport-row-team">San Francisco Giants</span><span class="sport-row-owner">Where's the Turkey</span><span class="sport-row-pts negative">-10</span></div>
+      <div class="sport-row"><span class="sport-row-rank">26</span><span class="sport-row-team">Detroit Tigers</span><span class="sport-row-owner">Hungary Donks</span><span class="sport-row-pts negative">-10</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NFL -->
+<div id="tab-nfl" class="section">
+  <div class="section-title">🏈 NFL — Final</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header"><span class="sport-status status-complete">Season Complete</span></div>
+    <div class="sport-rows">
+      <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Seattle Seahawks (82.4% WR)</span><span class="sport-row-owner">Couple Guys — 🏆 Champion</span><span class="sport-row-pts">40</span></div>
+      <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">New England Patriots (82.4% WR)</span><span class="sport-row-owner">Maddie Scheid FC — Round 4</span><span class="sport-row-pts">36</span></div>
+      <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Denver Broncos (82.4% WR)</span><span class="sport-row-owner">The 3 Wankers — Round 3</span><span class="sport-row-pts">31</span></div>
+      <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">LA Rams (70.6% WR)</span><span class="sport-row-owner">Cleish Boyz — Round 3</span><span class="sport-row-pts">29</span></div>
+      <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Buffalo Bills</span><span class="sport-row-owner">Big Ol' Women</span><span class="sport-row-pts">24</span></div>
+      <div class="sport-divider"></div>
+      <div class="sport-row"><span class="sport-row-rank">25</span><span class="sport-row-team">Arizona Cardinals</span><span class="sport-row-owner">The Cunning Stunts</span><span class="sport-row-pts negative">-10</span></div>
+      <div class="sport-row"><span class="sport-row-rank">26</span><span class="sport-row-team">Las Vegas Raiders</span><span class="sport-row-owner">Where's the Turkey</span><span class="sport-row-pts negative">-10</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAMPIONS LEAGUE -->
+<div id="tab-cl" class="section">
+  <div class="section-title">⚽ UEFA Champions League — Final</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header"><span class="sport-status status-complete">Season Complete</span></div>
+    <div class="sport-rows">
+      <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Arsenal</span><span class="sport-row-owner">The Cunning Stunts — 🏆 Final</span><span class="sport-row-pts">20</span></div>
+      <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">Paris Saint-Germain</span><span class="sport-row-owner">Grint Gremlins — Final</span><span class="sport-row-pts">16</span></div>
+      <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Bayern Munich</span><span class="sport-row-owner">Hungary Donks — Semi-Finals</span><span class="sport-row-pts">12</span></div>
+      <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Liverpool</span><span class="sport-row-owner">Latin Sluggs — QF</span><span class="sport-row-pts">8</span></div>
+      <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Barcelona</span><span class="sport-row-owner">Where's the Turkey — QF</span><span class="sport-row-pts">8</span></div>
+      <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Real Madrid</span><span class="sport-row-owner">Brustangs — QF</span><span class="sport-row-pts">8</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- WORLD CUP -->
+<div id="tab-wc" class="section">
+  <div class="section-title">🌍 FIFA World Cup 2026</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header"><span class="sport-status status-live">Group Stage</span></div>
+    <div class="sport-rows">
+      <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">Spain (odds: +454)</span><span class="sport-row-owner">Cleish Boyz · Group ?</span><span class="sport-row-pts zero">0</span></div>
+      <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">France (odds: +500)</span><span class="sport-row-owner">Couple Guys · Group ?</span><span class="sport-row-pts zero">0</span></div>
+      <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">England (odds: +700)</span><span class="sport-row-owner">Hungary Donks · Group ?</span><span class="sport-row-pts zero">0</span></div>
+      <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">Argentina (odds: +850)</span><span class="sport-row-owner">Big Ol' Women · Group ?</span><span class="sport-row-pts zero">0</span></div>
+      <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">Brazil (odds: +900)</span><span class="sport-row-owner">Brustangs · Group ?</span><span class="sport-row-pts zero">0</span></div>
+      <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">Portugal</span><span class="sport-row-owner">The Minute Men</span><span class="sport-row-pts zero">0</span></div>
+      <div class="sport-row"><span class="sport-row-rank">—</span><span class="sport-row-team">Colombia</span><span class="sport-row-owner">The Minute Men</span><span class="sport-row-pts zero">0</span></div>
+    </div>
+    <div class="rules-note">Group Stage = 0 pts. Points awarded R16 and beyond.</div>
+  </div>
+</div>
+
+<!-- OLYMPICS -->
+<div id="tab-olympics" class="section">
+  <div class="section-title">🥇 2026 Winter Olympics — Milan–Cortina</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header" style="justify-content:space-between">
+      <span style="font-size:0.75rem;color:var(--muted);font-family:Arial,sans-serif;">Gold ×5 · Silver ×3 · Bronze ×1</span>
+      <span class="sport-status status-complete">114/114 Events Complete</span>
+    </div>
+    <div class="sport-rows">
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><b style="color:var(--muted);font-size:0.7rem">RK</b><b style="font-size:0.75rem">NATION</b><b style="font-size:0.75rem">FRANCHISE</b><b style="font-size:0.75rem;text-align:right">MEDALS</b><b style="font-size:0.75rem;text-align:right;color:var(--gold)">PTS</b></div>
+      <div class="sport-divider"></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">1</span><span>🇳🇴 Norway</span><span style="color:var(--muted);font-size:0.78rem">The Minute Men</span><span style="text-align:right;color:var(--muted)">18G·12S·11B</span><span class="sport-row-pts">20</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">2</span><span>🇺🇸 USA</span><span style="color:var(--muted);font-size:0.78rem">The Cunning Stunts</span><span style="text-align:right;color:var(--muted)">12G·12S·9B</span><span class="sport-row-pts">16</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">3</span><span>🇮🇹 Italy</span><span style="color:var(--muted);font-size:0.78rem">Grint Gremlins</span><span style="text-align:right;color:var(--muted)">10G·6S·14B</span><span class="sport-row-pts">14</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">4</span><span>🇩🇪 Germany</span><span style="color:var(--muted);font-size:0.78rem">Hungary Donks</span><span style="text-align:right;color:var(--muted)">8G·10S·8B</span><span class="sport-row-pts">12</span></div>
+      <div class="sport-row" style="grid-template-columns:28px 1fr 1fr auto auto"><span class="sport-row-rank">5</span><span>🇳🇱 Netherlands</span><span style="color:var(--muted);font-size:0.78rem">Couple Guys</span><span style="text-align:right;color:var(--muted)">10G·7S·3B</span><span class="sport-row-pts">10</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NCAA FOOTBALL -->
+<div id="tab-ncaaf" class="section">
+  <div class="section-title">🏈 NCAA Football — Final</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header"><span class="sport-status status-complete">Season Complete</span></div>
+    <div class="sport-rows">
+      <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Indiana (16-0) 🏆</span><span class="sport-row-owner">Couple Guys — Champions</span><span class="sport-row-pts">20</span></div>
+      <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">Miami (13-3)</span><span class="sport-row-owner">Hungary Donks — Finalist</span><span class="sport-row-pts">16</span></div>
+      <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Ole Miss (13-2)</span><span class="sport-row-owner">Cleish Boyz — Semi-Finals</span><span class="sport-row-pts">14</span></div>
+      <div class="sport-row"><span class="sport-row-rank">4</span><span class="sport-row-team">Oregon (13-2)</span><span class="sport-row-owner">The Minute Men — Semi-Finals</span><span class="sport-row-pts">12</span></div>
+      <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Ohio State</span><span class="sport-row-owner">Maddie Scheid FC — QF</span><span class="sport-row-pts">10</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NCAA BASKETBALL -->
+<div id="tab-ncaab" class="section">
+  <div class="section-title">🏀 NCAA Basketball — Final</div>
+  <div class="sport-card" style="max-width:700px">
+    <div class="sport-header"><span class="sport-status status-complete">Tournament Complete</span></div>
+    <div class="sport-rows">
+      <div class="sport-row"><span class="sport-row-rank">1</span><span class="sport-row-team">Michigan (Seed 1, Midwest) 🏆</span><span class="sport-row-owner">Hungary Donks — Champions</span><span class="sport-row-pts">20</span></div>
+      <div class="sport-row"><span class="sport-row-rank">2</span><span class="sport-row-team">UConn (Seed 2, East)</span><span class="sport-row-owner">Cleish Boyz — Finals</span><span class="sport-row-pts">16</span></div>
+      <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Arizona (Seed 1, South)</span><span class="sport-row-owner">Latin Sluggs — Final Four</span><span class="sport-row-pts">12</span></div>
+      <div class="sport-row"><span class="sport-row-rank">3</span><span class="sport-row-team">Illinois (Seed 3, West)</span><span class="sport-row-owner">The Minute Men — Final Four</span><span class="sport-row-pts">12</span></div>
+      <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Duke (Seed 1, East)</span><span class="sport-row-owner">Big Ol' Women — Elite Eight</span><span class="sport-row-pts">9</span></div>
+      <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Tennessee (Seed 6, Midwest)</span><span class="sport-row-owner">The Minute Men — Elite Eight</span><span class="sport-row-pts">9</span></div>
+      <div class="sport-row"><span class="sport-row-rank">5</span><span class="sport-row-team">Purdue (Seed 2, South)</span><span class="sport-row-owner">Where's the Turkey — Elite Eight</span><span class="sport-row-pts">9</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCES -->
+<div id="tab-finances" class="section">
+  <div class="section-title">💰 Finances</div>
+  <div class="finance-grid">
+    <div class="finance-stat"><div class="value">$3,880</div><div class="label">Total Pot</div></div>
+    <div class="finance-stat"><div class="value">$300</div><div class="label">Entry Fee / Team</div></div>
+    <div class="finance-stat"><div class="value">12</div><div class="label">Teams</div></div>
+    <div class="finance-stat"><div class="value">$480</div><div class="label">Transactions Pot</div></div>
+  </div>
+  <div class="section-title" style="font-size:1rem">Payout Structure</div>
+  <div class="sport-card" style="max-width:500px">
+    <table class="payout-table">
+      <thead><tr><th>Place</th><th>%</th><th>Payout</th></tr></thead>
+      <tbody>
+        <tr class="place-1"><td>🥇 Champion</td><td>55%</td><td class="amount">$1,969</td></tr>
+        <tr class="place-2"><td>🥈 2nd Place</td><td>30%</td><td class="amount">$1,074</td></tr>
+        <tr class="place-3"><td>🥉 3rd Place</td><td>15%</td><td class="amount">$537</td></tr>
+        <tr><td>4th Place</td><td>—</td><td class="amount">$300 (buy-in back)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TRANSACTIONS -->
+<div id="tab-transactions" class="section">
+  <div class="section-title">🔄 Transaction Log</div>
+  <div class="tx-list">
+    <div class="tx-card"><span class="tx-num">#1</span><div class="tx-detail"><div class="tx-franchise">Where's the Turkey</div><div class="tx-move">NFL: <span class="tx-add">+ Las Vegas Raiders</span> · <span class="tx-drop">- Chicago Bears</span></div></div><div class="tx-meta"><div class="tx-sport">NFL</div><div class="tx-date">Sep 18, 2025</div><div class="tx-cost">$30</div></div></div>
+    <div class="tx-card"><span class="tx-num">#2</span><div class="tx-detail"><div class="tx-franchise">Latin Sluggs</div><div class="tx-move">NBA: <span class="tx-add">+ LA Dodgers</span> · <span class="tx-drop">- </span></div></div><div class="tx-meta"><div class="tx-sport">MLB</div><div class="tx-date">2025</div><div class="tx-cost">$30</div></div></div>
+    <div class="tx-card"><span class="tx-num">#16</span><div class="tx-detail"><div class="tx-franchise">The Minute Men</div><div class="tx-move">WC: <span class="tx-add">+ Colombia</span> · <span class="tx-drop">- Italy</span></div></div><div class="tx-meta"><div class="tx-sport">World Cup</div><div class="tx-date">May 24, 2026</div><div class="tx-cost">$30</div></div></div>
+  </div>
+  <p style="color:var(--muted);font-size:0.75rem;margin-top:16px;font-family:Arial,sans-serif;text-align:center;">16 total transactions · $30 each · $480 total collected</p>
+</div>
+
+<!-- SCORING RULES -->
+<div id="tab-rules" class="section">
+  <div class="section-title">📋 Scoring Rules</div>
+  <div class="rules-grid">
+
+    <div class="rules-card">
+      <div class="rules-card-header">🏈 NFL / 🏀 NBA / 🏒 NHL / ⚾ MLB</div>
+      <table class="rules-table">
+        <tr><td>1st Place</td><td class="pts-col">40</td></tr>
+        <tr><td>2nd Place</td><td class="pts-col">36</td></tr>
+        <tr><td>3rd Place</td><td class="pts-col">31</td></tr>
+        <tr><td>4th Place</td><td class="pts-col">29</td></tr>
+        <tr><td>5th Place</td><td class="pts-col">24</td></tr>
+        <tr><td>6th Place</td><td class="pts-col">22</td></tr>
+        <tr><td>Last Place</td><td class="pts-col neg">−10</td></tr>
+      </table>
+      <div class="rules-note">Full 1–26 ranking used. Last-place teams in each sport receive −10.</div>
+    </div>
+
+    <div class="rules-card">
+      <div class="rules-card-header">⛳ PGA / 🎾 Tennis — Events</div>
+      <table class="rules-table">
+        <tr><td>Winner</td><td class="pts-col">20</td></tr>
+        <tr><td>Runner-Up</td><td class="pts-col">15 (T) / 17 (G)</td></tr>
+        <tr><td>Semi-Finals</td><td class="pts-col">10 (T) / 12 (G)</td></tr>
+        <tr><td>Quarter-Finals</td><td class="pts-col">5 (T) / 7 (G)</td></tr>
+        <tr><td>R16 (Tennis)</td><td class="pts-col">3</td></tr>
+        <tr><td>R32 (Tennis)</td><td class="pts-col">1</td></tr>
+        <tr><td>Made Cut (Golf)</td><td class="pts-col">1</td></tr>
+        <tr><td>Missed Cut</td><td class="pts-col">0</td></tr>
+      </table>
+      <div class="rules-note">
+        Multipliers: Wimbledon ×3 · Grand Slams ×2.5 · Masters ×2.5 · Majors ×2 · Tour Champ ×2 · FedEx ×1.5<br>
+        Season raw totals rank the 24 players → placement determines final fantasy pts.
+      </div>
+    </div>
+
+    <div class="rules-card">
+      <div class="rules-card-header">⚽ Champions League / 🌍 World Cup</div>
+      <table class="rules-table">
+        <tr><td>Champion</td><td class="pts-col">20</td></tr>
+        <tr><td>Runner-Up</td><td class="pts-col">16</td></tr>
+        <tr><td>Semi-Finals</td><td class="pts-col">12</td></tr>
+        <tr><td>Quarter-Finals</td><td class="pts-col">8</td></tr>
+        <tr><td>Round of 16</td><td class="pts-col">4 (WC)</td></tr>
+        <tr><td>Group Stage</td><td class="pts-col">0</td></tr>
+      </table>
+    </div>
+
+    <div class="rules-card">
+      <div class="rules-card-header">🏈 NCAA Football / 🏀 NCAA Hoops</div>
+      <table class="rules-table">
+        <tr><td>Champion</td><td class="pts-col">20</td></tr>
+        <tr><td>Finals</td><td class="pts-col">16</td></tr>
+        <tr><td>Semi-Finals</td><td class="pts-col">12–14</td></tr>
+        <tr><td>Quarter-Finals</td><td class="pts-col">10</td></tr>
+        <tr><td>Elite Eight (NCAAB)</td><td class="pts-col">9</td></tr>
+        <tr><td>Sweet 16</td><td class="pts-col">5</td></tr>
+      </table>
+    </div>
+
+    <div class="rules-card">
+      <div class="rules-card-header">🥇 Olympics</div>
+      <table class="rules-table">
+        <tr><td>1st (most gold medals)</td><td class="pts-col">20</td></tr>
+        <tr><td>2nd</td><td class="pts-col">16</td></tr>
+        <tr><td>3rd</td><td class="pts-col">14</td></tr>
+        <tr><td>4th</td><td class="pts-col">12</td></tr>
+        <tr><td>5th</td><td class="pts-col">10</td></tr>
+        <tr><td>6th</td><td class="pts-col">8</td></tr>
+      </table>
+      <div class="rules-note">Ranked by gold medals (×5), silver (×3), bronze (×1). Tiebreaker: unowned nations' medals.</div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+
+<div class="last-updated">Last updated: May 29, 2026 · Mighty Morons Year 3 · Commissioner: Cam Garvey</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  const btns = document.querySelectorAll('nav button');
+  const tabMap = {
+    standings:0, sports:1, tennis:2, pga:3, nba:4, nhl:5,
+    mlb:6, nfl:7, cl:8, wc:9, olympics:10, ncaaf:11, ncaab:12,
+    finances:13, transactions:14, rules:15
+  };
+  btns[tabMap[id]].classList.add('active');
+}
+</script>
+
+</body>
+</html>
